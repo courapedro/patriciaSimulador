@@ -3,9 +3,12 @@ import { computeLayout } from './layout.js';
 import { OperationLogger, formatLogLine } from './logger.js';
 import { EXAMPLE_WORDS, loadExamples } from './examples.js';
 import { renderTree, setSVGRoot } from './renderer.js';
+import { TraditionalTrie } from './traditionalTrie.js';
 
 const tree = new PatriciaTree();
+const comparisonTrie = new TraditionalTrie();
 const logger = new OperationLogger();
+const insertedWords = new Set();
 
 const elements = {
   input: document.getElementById('word-input'),
@@ -14,6 +17,10 @@ const elements = {
   removeBtn: document.getElementById('remove-btn'),
   examplesBtn: document.getElementById('examples-btn'),
   clearBtn: document.getElementById('clear-btn'),
+  patriciaTab: document.getElementById('patricia-tab'),
+  comparisonTab: document.getElementById('comparison-tab'),
+  treePanel: document.getElementById('tree-panel'),
+  comparisonPanel: document.getElementById('comparison-panel'),
   svg: document.getElementById('tree-svg'),
   status: document.getElementById('tree-status'),
   lastOperation: document.getElementById('last-operation'),
@@ -25,10 +32,96 @@ const elements = {
   statNodes: document.getElementById('stat-nodes'),
   statHeight: document.getElementById('stat-height'),
   statLeaves: document.getElementById('stat-leaves'),
+  comparisonStatus: document.getElementById('comparison-status'),
+  comparisonWords: document.getElementById('comparison-words'),
+  patriciaStatWords: document.getElementById('patricia-stat-words'),
+  patriciaStatNodes: document.getElementById('patricia-stat-nodes'),
+  patriciaStatHeight: document.getElementById('patricia-stat-height'),
+  patriciaStatLeaves: document.getElementById('patricia-stat-leaves'),
+  trieStatWords: document.getElementById('trie-stat-words'),
+  trieStatNodes: document.getElementById('trie-stat-nodes'),
+  trieStatHeight: document.getElementById('trie-stat-height'),
+  trieStatLeaves: document.getElementById('trie-stat-leaves'),
+  comparisonSummary: document.getElementById('comparison-summary'),
 };
 
 let selectedNode = null;
 let highlightedNodeIds = new Set();
+let activeView = 'patricia';
+
+function normalizeWord(word) {
+  return String(word ?? '').trim().toLowerCase();
+}
+
+function syncComparisonTrie() {
+  comparisonTrie.buildFromWords(insertedWords);
+}
+
+function renderComparisonWords() {
+  elements.comparisonWords.replaceChildren();
+
+  if (insertedWords.size === 0) {
+    const emptyItem = document.createElement('span');
+    emptyItem.className = 'word-chip is-empty';
+    emptyItem.textContent = 'Nenhuma palavra inserida ainda.';
+    elements.comparisonWords.appendChild(emptyItem);
+    return;
+  }
+
+  insertedWords.forEach((word) => {
+    const chip = document.createElement('span');
+    chip.className = 'word-chip';
+    chip.textContent = word;
+    elements.comparisonWords.appendChild(chip);
+  });
+}
+
+function updateComparisonPanel() {
+  syncComparisonTrie();
+
+  const patriciaStats = tree.getStats();
+  const trieStats = comparisonTrie.getStats();
+  const nodeDifference = trieStats.nodes - patriciaStats.nodes;
+  const wordCount = insertedWords.size;
+
+  elements.patriciaStatWords.textContent = String(patriciaStats.words);
+  elements.patriciaStatNodes.textContent = String(patriciaStats.nodes);
+  elements.patriciaStatHeight.textContent = String(patriciaStats.height);
+  elements.patriciaStatLeaves.textContent = String(patriciaStats.leaves);
+  elements.trieStatWords.textContent = String(trieStats.words);
+  elements.trieStatNodes.textContent = String(trieStats.nodes);
+  elements.trieStatHeight.textContent = String(trieStats.height);
+  elements.trieStatLeaves.textContent = String(trieStats.leaves);
+
+  renderComparisonWords();
+
+  elements.comparisonStatus.textContent = wordCount === 0
+    ? 'Nenhuma palavra inserida para comparar.'
+    : `${wordCount} palavra${wordCount === 1 ? '' : 's'} comparada${wordCount === 1 ? '' : 's'} com a trie tradicional.`;
+
+  if (wordCount === 0) {
+    elements.comparisonSummary.textContent = 'A comparação aparece quando houver valores inseridos.';
+    return;
+  }
+
+  const savingsText = nodeDifference >= 0
+    ? `A Patricia usa ${nodeDifference} nó${nodeDifference === 1 ? '' : 's'} a menos que a trie tradicional para os mesmos ${patriciaStats.words} valores.`
+    : `A Patricia usa ${Math.abs(nodeDifference)} nó${Math.abs(nodeDifference) === 1 ? '' : 's'} a mais que a trie tradicional para os mesmos ${patriciaStats.words} valores.`;
+
+  elements.comparisonSummary.textContent = savingsText;
+}
+
+function setActiveView(view) {
+  activeView = view;
+
+  const isPatriciaView = view === 'patricia';
+  elements.treePanel.hidden = !isPatriciaView;
+  elements.comparisonPanel.hidden = isPatriciaView;
+  elements.patriciaTab.classList.toggle('is-active', isPatriciaView);
+  elements.comparisonTab.classList.toggle('is-active', !isPatriciaView);
+  elements.patriciaTab.setAttribute('aria-selected', String(isPatriciaView));
+  elements.comparisonTab.setAttribute('aria-selected', String(!isPatriciaView));
+}
 
 /**
  * Updates the tree statistics section.
@@ -100,7 +193,10 @@ function refreshView(nodeIds = new Set()) {
   updateSelectedNodePanel();
   elements.lastOperation.textContent = logger.getLastEntry();
   elements.status.textContent = tree.getStats().words > 0 ? 'Árvore atualizada' : 'Árvore vazia';
+  updateComparisonPanel();
   renderLog();
+
+  setActiveView(activeView);
 }
 
 /**
@@ -144,6 +240,11 @@ function handleInsert() {
   const word = readInputWord();
   const result = tree.insert(word);
   selectedNode = null;
+
+  if (result.success) {
+    insertedWords.add(normalizeWord(word));
+  }
+
   commitOperation(result.logs, result.message);
 }
 
@@ -167,6 +268,11 @@ function handleRemove() {
   const word = readInputWord();
   const result = tree.remove(word);
   selectedNode = null;
+
+  if (result.removed) {
+    insertedWords.delete(normalizeWord(word));
+  }
+
   commitOperation(result.logs, result.message);
 }
 
@@ -177,6 +283,8 @@ function handleRemove() {
 function handleExamples() {
   selectedNode = null;
   const result = loadExamples(tree);
+  insertedWords.clear();
+  EXAMPLE_WORDS.forEach((word) => insertedWords.add(normalizeWord(word)));
   logger.addMany(result.logs);
   logger.add(`${EXAMPLE_WORDS.length} palavras de exemplo aplicadas.`);
   refreshView();
@@ -189,6 +297,7 @@ function handleExamples() {
 function handleClear() {
   tree.clear();
   selectedNode = null;
+  insertedWords.clear();
   logger.add('Árvore limpa.');
   refreshView();
 }
@@ -203,6 +312,8 @@ function bindEvents() {
   elements.removeBtn.addEventListener('click', handleRemove);
   elements.examplesBtn.addEventListener('click', handleExamples);
   elements.clearBtn.addEventListener('click', handleClear);
+  elements.patriciaTab.addEventListener('click', () => setActiveView('patricia'));
+  elements.comparisonTab.addEventListener('click', () => setActiveView('comparison'));
 
   elements.input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
@@ -220,6 +331,7 @@ function initializeApp() {
   bindEvents();
   logger.add('Aplicação inicializada.');
   refreshView();
+  setActiveView('patricia');
 }
 
 initializeApp();

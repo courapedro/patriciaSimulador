@@ -97,6 +97,37 @@ h1 {
   margin-bottom: 18px;
 }
 
+.view-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.view-tab {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #1b1b1b;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 800;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.view-tab:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text);
+}
+
+.view-tab.is-active {
+  background: linear-gradient(180deg, rgba(212, 55, 90, 0.95), rgba(164, 35, 67, 0.95));
+  border-color: rgba(212, 55, 90, 0.72);
+  color: var(--text);
+}
+
 .input-group {
   display: grid;
   gap: 8px;
@@ -173,6 +204,118 @@ h1 {
   display: grid;
   grid-template-rows: auto 1fr;
   overflow: hidden;
+}
+
+.comparison-panel {
+  min-height: 72vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.comparison-content {
+  display: grid;
+  gap: 18px;
+  padding: 16px 18px 18px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.comparison-block {
+  display: grid;
+  gap: 12px;
+}
+
+.panel-heading.compact {
+  padding: 0;
+}
+
+.panel-heading.compact h3 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: -0.03em;
+  font-size: 1.1rem;
+}
+
+.word-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 56px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel-alt);
+}
+
+.word-chip {
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 55, 90, 0.22);
+  background: rgba(212, 55, 90, 0.12);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.word-chip.is-empty {
+  border-style: dashed;
+  color: var(--muted);
+  background: transparent;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.comparison-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel-alt);
+}
+
+.comparison-card h4 {
+  margin: 0 0 14px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.05rem;
+}
+
+.comparison-card dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.comparison-card .stats-grid div,
+.comparison-card dl div {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #191919;
+}
+
+.comparison-card dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+}
+
+.comparison-card dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.comparison-summary {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(212, 55, 90, 0.25);
+  border-radius: 14px;
+  background: var(--highlight);
+  line-height: 1.55;
+  color: var(--text);
 }
 
 .panel-heading {

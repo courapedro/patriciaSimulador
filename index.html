@@ -34,13 +34,83 @@
       </section>
 
       <main class="workspace">
-        <section class="visual-panel panel">
+        <section class="visual-panel panel" id="tree-panel">
           <div class="panel-heading">
             <h2>Árvore</h2>
             <p id="tree-status">Árvore vazia</p>
           </div>
           <div class="svg-wrap">
             <svg id="tree-svg" role="img" aria-label="Visualização da Patricia Tree"></svg>
+          </div>
+        </section>
+
+        <section class="comparison-panel panel" id="comparison-panel" hidden>
+          <div class="panel-heading">
+            <h2>Comparação com Trie Tradicional</h2>
+            <p id="comparison-status">Selecione esta aba para ver a comparação.</p>
+          </div>
+
+          <div class="comparison-content">
+            <section class="comparison-block">
+              <div class="panel-heading compact">
+                <h3>Valores inseridos</h3>
+              </div>
+              <div id="comparison-words" class="word-chip-list" aria-live="polite"></div>
+            </section>
+
+            <section class="comparison-block">
+              <div class="panel-heading compact">
+                <h3>Estatísticas lado a lado</h3>
+              </div>
+
+              <div class="comparison-grid">
+                <article class="comparison-card">
+                  <h4>Patricia</h4>
+                  <dl>
+                    <div>
+                      <dt>Palavras</dt>
+                      <dd id="patricia-stat-words">0</dd>
+                    </div>
+                    <div>
+                      <dt>Nós</dt>
+                      <dd id="patricia-stat-nodes">0</dd>
+                    </div>
+                    <div>
+                      <dt>Altura</dt>
+                      <dd id="patricia-stat-height">0</dd>
+                    </div>
+                    <div>
+                      <dt>Quantidade de folhas</dt>
+                      <dd id="patricia-stat-leaves">0</dd>
+                    </div>
+                  </dl>
+                </article>
+
+                <article class="comparison-card">
+                  <h4>Trie tradicional</h4>
+                  <dl>
+                    <div>
+                      <dt>Palavras</dt>
+                      <dd id="trie-stat-words">0</dd>
+                    </div>
+                    <div>
+                      <dt>Nós</dt>
+                      <dd id="trie-stat-nodes">0</dd>
+                    </div>
+                    <div>
+                      <dt>Altura</dt>
+                      <dd id="trie-stat-height">0</dd>
+                    </div>
+                    <div>
+                      <dt>Quantidade de folhas</dt>
+                      <dd id="trie-stat-leaves">0</dd>
+                    </div>
+                  </dl>
+                </article>
+              </div>
+
+              <p id="comparison-summary" class="comparison-summary">A comparação aparece quando houver valores inseridos.</p>
+            </section>
           </div>
         </section>
 
