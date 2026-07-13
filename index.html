@@ -10,28 +10,25 @@
     <div class="app-shell">
       <header class="app-header">
         <div>
-          <p class="eyebrow">Estruturas de Dados</p>
+          <p class="eyebrow">Arquitetura e Estruturas de Dados I</p>
           <h1>Simulador de Árvore Patrícia</h1>
         </div>
-        <p class="subtitle">
-          Visualizador interativo de Árvore Patrícia para demonstração didática.
-        </p>
       </header>
 
-      <section class="toolbar panel">
+      <form class="toolbar panel" id="word-form">
         <label class="input-group" for="word-input">
           <span>Palavra</span>
           <input id="word-input" type="text" autocomplete="off" spellcheck="false" placeholder="Digite uma palavra" />
         </label>
 
         <div class="button-row" aria-label="Ações principais">
-          <button id="insert-btn" type="button">Inserir</button>
+          <button id="insert-btn" type="submit">Inserir</button>
           <button id="search-btn" type="button">Buscar</button>
           <button id="remove-btn" type="button">Remover</button>
           <button id="examples-btn" type="button" class="accent">Exemplos</button>
           <button id="clear-btn" type="button" class="ghost">Limpar</button>
         </div>
-      </section>
+      </form>
 
       <main class="workspace">
         <section class="visual-panel panel" id="tree-panel">

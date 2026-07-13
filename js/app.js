@@ -11,6 +11,7 @@ const logger = new OperationLogger();
 const insertedWords = new Set();
 
 const elements = {
+  wordForm: document.getElementById('word-form'),
   input: document.getElementById('word-input'),
   insertBtn: document.getElementById('insert-btn'),
   searchBtn: document.getElementById('search-btn'),
@@ -307,6 +308,10 @@ function handleClear() {
  * @returns {void}
  */
 function bindEvents() {
+  elements.wordForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    handleInsert();
+  });
   elements.insertBtn.addEventListener('click', handleInsert);
   elements.searchBtn.addEventListener('click', handleSearch);
   elements.removeBtn.addEventListener('click', handleRemove);
@@ -314,12 +319,6 @@ function bindEvents() {
   elements.clearBtn.addEventListener('click', handleClear);
   elements.patriciaTab.addEventListener('click', () => setActiveView('patricia'));
   elements.comparisonTab.addEventListener('click', () => setActiveView('comparison'));
-
-  elements.input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      handleInsert();
-    }
-  });
 }
 
 /**
